@@ -16,4 +16,5 @@ if (!parts.length) {
 const encoded = parts.map(name => fs.readFileSync(path.join(assets, name), 'utf8').trim()).join('');
 const html = zlib.gunzipSync(Buffer.from(encoded, 'base64')).toString('utf8');
 fs.writeFileSync(path.join(root, 'index.html'), html);
-console.log('Исходная игра восстановлена в index.html');
+require('./patch-game');
+console.log('Исходная игра восстановлена, меню обновлено.');
