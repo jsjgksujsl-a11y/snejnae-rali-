@@ -11,7 +11,7 @@
     "prestart": "npm run prepare:game && npm run prepare:icon",
     "start": "electron .",
     "prebuild:win": "npm run prepare:game && npm run prepare:icon",
-    "build:win": "electron-builder --win nsis portable"
+    "build:win": "electron-builder --win nsis portable --publish never"
   },
   "dependencies": {
     "three": "0.128.0"
