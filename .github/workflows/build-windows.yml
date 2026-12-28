@@ -18,7 +18,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+      - name: Check game file
+        shell: pwsh
+        run: |
+          if (!(Test-Path "index.html")) {
+            throw "Не найден index.html. Загрузите исходный файл игры в корень репозитория под именем index.html."
+          }
       - name: Install dependencies
         run: npm install
       - name: Build Windows installer and portable app
