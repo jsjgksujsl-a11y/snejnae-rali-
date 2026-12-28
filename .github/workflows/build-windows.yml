@@ -18,16 +18,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check game file
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Restore game HTML and build Windows app
+        run: npm run build:win
+      - name: Verify EXE files
         shell: pwsh
         run: |
-          if (!(Test-Path "index.html")) {
-            throw "Не найден index.html. Загрузите исходный файл игры в корень репозитория под именем index.html."
-          }
-      - name: Install dependencies
-        run: npm install
-      - name: Build Windows installer and portable app
-        run: npm run build:win
+          $files = Get-ChildItem -Path dist -Filter *.exe
+          if ($files.Count -lt 1) { throw "EXE файлы не созданы." }
+          $files | Format-Table Name, Length
       - name: Upload EXE files
         uses: actions/upload-artifact@v4
         with:
