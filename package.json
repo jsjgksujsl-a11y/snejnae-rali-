@@ -1,0 +1,41 @@
+{
+  "name": "snow-rally-app",
+  "version": "1.0.0",
+  "description": "Снежное ралли — desktop app",
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "prepare:game": "node scripts/prepare-game.js",
+    "prepare:icon": "node scripts/make-icon.js",
+    "postinstall": "node scripts/copy-three.js",
+    "prestart": "npm run prepare:game && npm run prepare:icon",
+    "start": "electron .",
+    "prebuild:win": "npm run prepare:game && npm run prepare:icon",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "three": "0.128.0"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.4.0",
+    "sharp": "^0.34.5",
+    "png-to-ico": "^2.1.8"
+  },
+  "build": {
+    "appId": "com.snowrally.desktop",
+    "productName": "Снежное ралли",
+    "directories": { "output": "dist" },
+    "files": ["index.html", "main.js", "vendor/**/*", "package.json"],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
