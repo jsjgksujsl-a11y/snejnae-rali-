@@ -144,7 +144,10 @@
       throw new Error('Не удалось подключиться к комнате: ' + result +
         '. Проверь приватные каналы в настройках Realtime Supabase.');
     await refreshPlayers();
-    status('Код комнаты: ' + roomCode + ' · ожидаем игроков');
+    $('roomCodeValue').textContent = roomCode;
+    $('roomCodePanel').style.display = 'block';
+    $('createRoom').textContent = 'Создать новую комнату';
+    status('Комната создана. Отправь код другу!');
   }
 
   async function createRoom() {
@@ -164,7 +167,7 @@
       $('joinRoom').disabled = true;
       profile = await saveNickname();
       const code = $('roomCode').value.trim().toUpperCase();
-      if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) throw new Error('Введи шестизначный код комнаты.');
+      if (!/^\\d{6}$/.test(code)) throw new Error('Введи шестизначный код комнаты.');
       const { data: roomId, error } = await supabase.rpc('join_room', { p_code: code });
       if (error) throw error;
       const { data: roomData, error: roomError } = await supabase.from('rooms')
@@ -199,6 +202,8 @@
     const me = roomPlayers.find(p => p.id === sessionUser.id);
     x = ((me?.seat || 3) - 3) * 2;
     $('lobby').style.display = 'none';
+    $('roomCodePanel').style.display = 'block';
+    $('roomCodeValue').textContent = room.code;
     $('modebox').style.display = 'none';
     $('panel').style.display = 'none';
     $('hostStart')?.setAttribute('disabled', 'disabled');
@@ -294,6 +299,8 @@
     multiMode = false;
     if ($('hostStart')) $('hostStart').removeAttribute('disabled');
     $('lobby').style.display = 'none';
+    $('roomCodePanel').style.display = 'none';
+    $('createRoom').textContent = '＋ Создать комнату';
     $('soloBtn').style.display = ''; $('multiBtn').style.display = '';
     $('nickbox').style.display = 'flex'; $('nickStatus').style.display = '';
     $('modebox').style.display = 'flex'; $('panel').style.display = 'none';
@@ -302,6 +309,20 @@
 
   $('createRoom').onclick = createRoom;
   $('joinRoom').onclick = joinRoom;
+  $('copyRoomCode').onclick = async () => {
+    const code = $('roomCodeValue').textContent;
+    try {
+      await navigator.clipboard.writeText(code);
+      status('Код ' + code + ' скопирован. Отправь его другу.');
+    } catch (_) {
+      const field = document.createElement('textarea');
+      field.value = code; document.body.appendChild(field);
+      field.select();
+      try { document.execCommand('copy'); status('Код ' + code + ' скопирован.'); }
+      catch (_) { status('Не удалось скопировать. Код: ' + code); }
+      field.remove();
+    }
+  };
   $('backMenu').onclick = leaveRoom;
   $('multiBtn').addEventListener('click', () => {
     status('Введи ник и создай комнату или введи код друга.');
