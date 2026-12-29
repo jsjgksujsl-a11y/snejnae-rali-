@@ -208,7 +208,18 @@
   function ensureRemoteCar(state) {
     if (remoteCars.has(state.id)) return;
     const mesh = makeCar(Number(state.color || 0xe0a800), 'R');
-    setNickTag(mesh, String(state.nickname || 'Гонщик').slice(0, 16));
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const label = String(state.nickname || 'Гонщик').slice(0, 16);
+    ctx.font = 'bold 64px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(8,20,40,.92)'; ctx.strokeText(label, 256, 64, 480);
+    ctx.fillStyle = '#fff'; ctx.fillText(label, 256, 64, 480);
+    const texture = new THREE.CanvasTexture(canvas);
+    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const tag = new THREE.Sprite(material);
+    tag.position.set(0, 4.7, 0); tag.scale.set(5.6, 1.4, 1);
+    mesh.add(tag);
     remoteCars.set(state.id, mesh);
   }
 
